@@ -1,0 +1,4 @@
+interface:
+  display_name: "Docs Maintain"
+  short_description: "按日或按周收敛 50/80 已验证增量并归档已完成临时文档"
+  default_prompt: "Use $docs-maintain to run daily docs maintenance, merge verified 50/80 updates into fact documents, and archive completed temporary files."

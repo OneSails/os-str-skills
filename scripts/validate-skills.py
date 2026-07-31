@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "skills.manifest.json"
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
-REFERENCE_RE = re.compile(r"references/[A-Za-z0-9._/-]+")
+REFERENCE_RE = re.compile(r"references/[\w./-]+", re.UNICODE)
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, str], str]:

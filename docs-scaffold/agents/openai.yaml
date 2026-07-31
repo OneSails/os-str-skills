@@ -1,6 +1,4 @@
 interface:
   display_name: "Docs Scaffold"
-  short_description: "Scaffold AI-friendly project docs"
-  default_prompt: "Use $docs-scaffold to initialize this repo's AI-friendly docs structure."
-policy:
-  allow_implicit_invocation: true
+  short_description: "创建中文业务文档、目录编写标准、维护约定与技术栈原生校验入口"
+  default_prompt: "Use $docs-scaffold to initialize Chinese-named business docs, directory writing standards, and stack-native checks."

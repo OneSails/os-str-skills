@@ -2,7 +2,7 @@
 name: docs-new-adr
 description: >
   按标准规范新建一条 ADR（Architecture Decision Record）：先判定是否真需要 ADR（防滥用），
-  再自动生成序号（现有最大序号+1，4 位补零）、kebab slug、填充 frontmatter，并引导填写
+  再自动生成序号（现有最大序号+1，4 位补零）、中文短标题文件名、填充 frontmatter，并引导填写
   Context / Decision / Consequences / Alternatives 四段；若取代旧决策，自动更新旧 ADR 的
   status=superseded + superseded-by 链。Use when user asks to "新建 ADR", "记录架构决策",
   "写个 ADR", "记录这个技术决策", "create ADR", "document architecture decision", "技术选型记录",
@@ -27,13 +27,13 @@ description: >
 
 如果用户的决策只是「实现细节」「常规选型」「可逆的小改动」，**先提示**：「这个决策可能不需要 ADR——它更像实现细节。确认仍要记录吗？」让用户决定，不擅自写。
 
-> 判定依据详见 `references/adr-template.md` 的「ADR 触发条件与写法」。
+> 判定依据详见 `references/ADR模板.md` 的「ADR 触发条件与写法」。
 
 ## Critical Rules
 
 1. **序号 = 现有最大序号 + 1**：扫描 `docs/20-architecture/decisions/*.md`，取最大序号 +1，`printf "%04d"` 补零。用 `10#` 前缀防前导零被当八进制。
-2. **slug = kebab-case**：标题转小写、非字母数字转 `-`、去首尾 `-`。
-3. **文件名 = `NNNN-slug.md`**：与 ADR 模板标题 `ADR-NNNN` 一致，便于追溯 supersede 链。
+2. **中文标题片段**：默认先把决策主题归纳为简洁中文短标题，即使用户描述使用英文；用户明确要求保留原文或项目规范另有要求时例外。只把空白与路径分隔符替换为 `-`，去除首尾 `-`。转换结果为空时停止。
+3. **文件名 = `NNNN-中文短标题.md`**：业务文档默认使用中文名。只把空白和路径分隔符替换为 `-`，保留有意义的中文；与模板标题 `ADR-NNNN` 一致。
 4. **优先用项目原生命令或脚本**：若项目已有 `docs:new-adr`/`docs-new-adr` 命令入口，按其原生命令体系调用；若已有 `scripts/docs/new-adr.sh`，直接调用脚本；都没有则本 skill 内联等价逻辑生成。
 5. **填充 frontmatter**：`adr=<序号>`、`status: proposed`（默认，除非用户明确 accepted）、`date=<今天>`、`superseded-by: ""`。
 6. **取代旧决策时更新链**：若新 ADR 取代旧 ADR，把旧 ADR 的 `status` 改为 `superseded`、`superseded-by` 指向新序号。
@@ -44,7 +44,9 @@ description: >
 ### Step 1 — 判定必要性
 按「何时该写 ADR」与用户确认。不必要时劝退（用户坚持则照写，但 `status` 留 proposed）。
 
-### Step 2 — 生成序号与文件名
+### Step 2 — 生成序号与中文文件名
+先把用户的决策标题归纳为中文短标题，再把该标题传给项目原生命令或脚本：
+
 ```bash
 # 若已有项目原生命令入口，按实际项目类型调用其中一种：
 npm run docs:new-adr -- "{决策标题}"
@@ -61,10 +63,12 @@ mkdir -p "$ADR_DIR"
 LAST=$(ls "$ADR_DIR"/*.md 2>/dev/null | sed -E 's#.*/([0-9]+)-.*#\1#' | sort -n | tail -1 || true)
 NEXT=$((10#${LAST:-0} + 1))
 NUM=$(printf "%04d" "$NEXT")
+TITLE_PART=$(printf '%s' "{中文短标题}" | sed 's#[/\\]#-#g; s/[[:space:]][[:space:]]*/-/g; s/-\{2,\}/-/g; s/^-*//; s/-*$//')
 ```
+`task ...` 仅是已采用 go-task 的 Go 项目示例；必须先按当前项目实际技术栈和已有入口选择命令。
 
 ### Step 3 — 套模板写文件
-从 `references/adr-template.md` 取模板，填 frontmatter（`adr: $NUM`、`status: proposed`、`date: <今天>`、`superseded-by: ""`），写 `$NUM-$SLUG.md`。
+从 `references/ADR模板.md` 取模板，填 frontmatter（`adr: $NUM`、`status: proposed`、`date: <今天>`、`superseded-by: ""`），写 `$NUM-$TITLE_PART.md`。标题转换后为空时停止并要求提供有效中文短标题。
 
 ### Step 4 — 引导填四段
 向用户提问（或据上下文推断）填实：
@@ -88,16 +92,17 @@ just docs-check
 task docs:check
 scripts/docs/check.sh
 
-ls docs/20-architecture/decisions/   # 确认序号连续
+ls docs/20-architecture/decisions/   # 确认序号无重复且新号为历史最大值 + 1
 ```
+`task docs:check` 同样仅限已采用 go-task 的 Go 项目。
 
 ## 完成判据
 
-- 文件名 `NNNN-kebab-title.md`，序号连续。
+- 文件名 `NNNN-中文短标题.md`，序号无重复且只增不减。
 - frontmatter 含 `adr / status / date / superseded-by`。
 - 四段正文非空（至少 Context + Decision 有实质内容）。
 - 若取代旧 ADR，旧 ADR 的状态与 `superseded-by` 已更新。
 
 ## 详细模板与写法
 
-ADR 模板全文、四段写作指引、触发条件详述见 `references/adr-template.md`——按需读取。
+ADR 模板全文、四段写作指引、触发条件详述见 `references/ADR模板.md`——按需读取。

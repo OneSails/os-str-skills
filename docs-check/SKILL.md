@@ -1,10 +1,10 @@
 ---
 name: docs-check
 description: >
-  审查当前项目 docs/ 是否符合「AI 友好 docs 目录标准」（v5.1），输出分级合规报告与具体修复动作。
-  覆盖比项目原生 `docs:check` 更深：不只校验文件存在性，还检查①十一个目录齐全②每目录 README 是否三段式
-  （目标/放什么/不放什么）③关键文件 frontmatter（status/owner/last-reviewed）齐全④ADR 命名序号连续
-  ⑤文档是否放对目录（对照各目录边界）⑥80-dev 日期前缀与每日收尾规则⑦根三件套引用链。Use when user asks to "检查文档结构",
+  深度审查项目 docs/ 是否符合「AI 友好 docs 目录标准」，输出分级报告与修复动作。除存在性外，
+  检查目录专属编写要求、中文业务文件名、frontmatter、ADR、事实文档是否写成当前事实而非流水账、
+  50/80 增量是否按日/周收敛到 00–40 等事实目录并在完成后归档到 99，以及命令入口是否匹配技术栈。
+  Use when user asks to "检查文档结构",
   "docs 合规审查", "docs 结构对不对", "审查目录规范", "docs 健康检查", "review docs structure",
   "文档合规", or mentions "docs-check".
 ---
@@ -16,17 +16,19 @@ description: >
 
 ## 这个 Skill 做什么
 
-项目原生 `docs:check` 通常只验证「文件存在且非空」，会漏掉空壳 README、缺失 frontmatter、放错目录、ADR 命名错乱等问题。本 skill 做深度内容审查，输出一份**分级报告**：哪些必须修、哪些建议修、哪些已达标，每条都给可执行的修复动作。
+项目原生 `docs:check` 通常只验证「文件存在且非空」，会漏掉空壳 README、缺失 frontmatter、英文业务文件名、目录标准未遵守和增量文档长期不收敛等问题。本 skill 做只读深度审查，输出分级报告；需要实际收敛和归档时使用 `docs-maintain`。
 
-## 审查维度（七个）
+## 审查维度（九个）
 
 1. **目录齐全性**：十一个必选目录是否都在（`00-context / 10-product / 20-architecture / 30-engineering / 40-operations / 50-planning / 60-marketing / 70-research / 80-dev / 90-ui-ux / 99-archive`）。
-2. **README 三段式**：每个目录的 README 是否含「目标 / 放什么 / 不放什么」。缺「不放什么 + 指明去向」等于边界没写清，记为不达标。
-3. **关键文件非空且有效**：必选文件不能是空壳——至少有 frontmatter + 标题 + 实质内容（不是 TODO 占位）。重点查 `00-context/constraints.md`、`30-engineering/ai-coding-guide.md`。
-4. **frontmatter 齐全**：「当前有效」文档顶部是否带 `status / owner / last-reviewed`；归档文档是否带 `status: historical|deprecated` + `superseded-by`。
-5. **ADR 规范**：命名是否 `NNNN-kebab-title.md`、序号是否连续无跳号/重复、frontmatter 是否含 `adr / status / date`。
-6. **分类正确性**（抽样）：抽查若干文档正文，对照其所在目录 README 的「放什么/不放什么」，判断是否放错位置；放错的指明应去哪个目录。重点检查 `80-dev/` 是否只放编码过程临时问题分析/方案，已确认且具备架构影响的结论是否在收尾时同步到 `20-architecture/`（必要时 ADR）。
-7. **80-dev 工作区治理**：`80-dev/README.md` 是否明确 engineering/dev 生命周期区别；草稿文件是否以 `YYYY-MM-DD-` 开头；是否说明每日按日期前缀复盘、抽取到 `20-architecture/30-engineering/50-planning` 或留待归档/删除。
+2. **README 编写约定**：每个目录 README 是否含「目标 / 放什么 / 不放什么 / 编写要求」，且编写要求适合该目录。
+3. **中文业务文件名**：除 README、AI 入口、配置、生态固定文件和命令脚本等通用文件外，业务文档是否使用中文文件名。存量英文文件只报告迁移建议与引用影响，不自动改名。
+4. **关键文件有效性**：必选文件是否包含 frontmatter、标题和实质内容。重点查 `00-context/硬约束.md`、`20-architecture/架构概览.md`、`30-engineering/AI编码指南.md`。
+5. **frontmatter 齐全**：当前事实文档是否带 `status / owner / last-reviewed`；归档文档是否带历史状态、归档时间、来源路径与取代者。
+6. **ADR 规范**：命名是否 `NNNN-中文短标题.md`、序号是否连续无重复、frontmatter 是否含 `adr / status / date`。
+7. **分类与写法正确性**：抽查正文并对照目录 README。架构文档必须说明当前边界、职责、依赖、数据/控制流、约束和取舍，不得写成实施时间线；其他目录同样按专属要求检查。
+8. **50/80 增量治理**：`80-dev/` 文件是否严格使用 `YYYY-MM-DD-<文件名>.md`，例如 `2026-07-29-缓存与长短Context账单汇总方案.md`，并检查日期格式与有效性、日期后的单个连接符和非空文件名；`50-planning/` 临时计划是否使用日期前缀。检查是否每日处理当天增量、每周处理所有未收敛存量，以及已验证内容是否同步到对应事实文档。
+9. **收敛后归档**：临时实施/计划文档在内容被事实文档吸收、引用修复且校验通过后，是否移动到 `99-archive/` 并保留追溯信息；未收敛前不得抢先归档。
 
 > 另含根入口审查：`AGENTS.md` 顶部是否有「遵循 docs 规范、先读 docs/README.md」声明；`CLAUDE.md / GEMINI.md` 是否引用 `AGENTS.md`。
 
@@ -41,17 +43,20 @@ just docs-check && just ai-check
 task docs:check && task ai:check
 scripts/docs/check.sh && scripts/docs/ai-check.sh
 ```
-把失败项记入报告的「❌ 必须修」区。若项目没有任何 docs 校验入口，也记为必须修：按项目类型补 `package.json` scripts、`Makefile`/`justfile`/`Taskfile.yml` target，或 `scripts/docs/*.sh` 兜底脚本。
+其中 `task ...` 只用于已采用 go-task 的 Go 项目；实际只运行与当前技术栈和仓库既有入口匹配的一组命令。
+把失败项记入报告的「❌ 必须修」区。若项目没有任何 docs 校验入口，也记为必须修：按实际技术栈补入口。`Taskfile.yml` 只适用于已经采用 go-task 的 Go 项目，非 Go 项目不得把它作为默认建议。
 
-### Step 2 — 按六维逐项审查
-对照 `references/checklist.md` 的完整清单，逐项检查。对每个不达标项，记录：
+### Step 2 — 按九维逐项审查
+对照 `references/检查清单.md` 的完整清单，逐项检查。对每个不达标项，记录：
 - 位置（文件/目录路径）
 - 问题（缺什么 / 错什么）
 - 级别（❌ 必须修 / ⚠️ 建议 / ✅ 通过）
 - 修复动作（具体到「建这个文件」「补这段 frontmatter」「移到 X 目录」）
 
-### Step 3 — 抽样分类核查
-随机抽 3–5 篇文档，读正文，对照其目录 README 的边界判定是否放对。放错的在报告里给出「应移至 XX 目录」的建议。
+### Step 3 — 抽样内容与增量核查
+- 随机抽 3–5 篇事实文档，先读所在目录 README，再判断归类和写法是否符合要求。
+- 扫描全部 50/80 增量文件；按日检查关注今天，按周检查关注最近 7 天及更早未归档文件。
+- 通过 `git log`/`git diff`、文内链接和事实文档内容寻找已吸收证据；不能确认时标为待核实，不猜测。
 
 ### Step 4 — 输出分级报告
 用固定模板输出（见下）。报告要让用户一眼看到「还差多少才能达标」与「下一步做什么」。
@@ -67,7 +72,7 @@ scripts/docs/check.sh && scripts/docs/ai-check.sh
 
 ## ❌ 必须修（阻断合规）
 - [位置] 问题 → 修复动作
-  - 例：`docs/40-operations/README.md` 缺「不放什么」段 → 补三段式（参考 docs-scaffold 模板）
+  - 例：`docs/20-architecture/README.md` 缺架构编写要求 → 补边界、职责、关系、约束、图示与“禁止流水账”规则
 
 ## ⚠️ 建议（不阻断，但影响可用性）
 - [位置] 问题 → 建议
@@ -81,11 +86,11 @@ scripts/docs/check.sh && scripts/docs/ai-check.sh
 
 ## 完成判据
 
-- 报告覆盖全部七个维度 + 根入口。
+- 报告覆盖全部九个维度 + 根入口。
 - 每个 ❌ 项都有可执行的修复动作（不是泛泛的「改进文档」）。
 - 「下一步」给出优先级排序，用户知道先做什么。
-- 如果用户同意，可直接调用 `docs-scaffold` 补齐缺失项、调用 `docs-new-adr` 补 ADR。
+- 结构缺失可使用 `docs-scaffold`；ADR 可使用 `docs-new-adr`；50/80 内容收敛与归档使用 `docs-maintain`。
 
 ## 详细检查清单
 
-完整的逐项检查表（可勾选）见 `references/checklist.md`——按需读取。
+完整的逐项检查表（可勾选）见 `references/检查清单.md`——按需读取。

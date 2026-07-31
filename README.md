@@ -6,9 +6,11 @@
 
 | Skill | Path | Purpose |
 | --- | --- | --- |
-| `docs-scaffold` | `docs-scaffold/` | 初始化 AI 友好 docs 目录、根 AI 指南、ADR 模板，并按项目类型固化校验入口 |
-| `docs-check` | `docs-check/` | 审查项目 docs 目录是否符合 AI 友好 docs 标准 |
-| `docs-new-adr` | `docs-new-adr/` | 按规范创建编号 ADR，并维护 superseded 链 |
+| `audit-code-quality` | `audit-code-quality/` | 证据优先审计需求偏离、冗余/死代码、多套实现、逻辑分叉、过度防御与不必要抽象 |
+| `docs-scaffold` | `docs-scaffold/` | 初始化中文业务文档结构、目录编写标准、维护约定，并按实际技术栈固化校验入口 |
+| `docs-check` | `docs-check/` | 审查命名、目录写法、事实质量、50/80 日周收敛与 99 归档 |
+| `docs-maintain` | `docs-maintain/` | 按日/周把 50/80 已验证增量更新到事实文档，验证后归档临时源 |
+| `docs-new-adr` | `docs-new-adr/` | 按规范创建中文短标题编号 ADR，并维护 superseded 链 |
 
 仓库根目录的 `skills.manifest.json` 是发布清单；每个 skill 目录必须包含 `SKILL.md`，并推荐包含 `agents/openai.yaml`。
 
@@ -19,7 +21,7 @@
 ```bash
 python3 /Users/randy/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
   --repo OneSails/os-str-skills \
-  --path docs-scaffold docs-check docs-new-adr \
+  --path audit-code-quality docs-scaffold docs-check docs-maintain docs-new-adr \
   --ref main
 ```
 
@@ -43,13 +45,13 @@ python3 scripts/install-local.py
 安装指定技能：
 
 ```bash
-python3 scripts/install-local.py docs-check
+python3 scripts/install-local.py audit-code-quality
 ```
 
 覆盖已有本地技能：
 
 ```bash
-python3 scripts/install-local.py docs-scaffold docs-check docs-new-adr --replace
+python3 scripts/install-local.py audit-code-quality docs-scaffold docs-check docs-maintain docs-new-adr --replace
 ```
 
 默认目标目录是 `${CODEX_HOME}/skills`；未设置 `CODEX_HOME` 时使用 `~/.codex/skills`。也可以显式指定：
@@ -61,7 +63,7 @@ python3 scripts/install-local.py --dest ~/.cc-switch/skills --replace
 ## Validate
 
 ```bash
-task skills:validate
+make skills-validate
 ```
 
 或直接运行：
@@ -83,4 +85,4 @@ python3 scripts/validate-skills.py
 - 一个 skill 一个目录，目录名使用小写 hyphen-case。
 - 仓库根目录保存安装、发布、校验说明；skill 目录内不放 `README.md`。
 - 长模板、清单、领域资料放在 `references/`，保持 `SKILL.md` 精简。
-- 发布到 GitHub 前必须跑 `python3 scripts/validate-skills.py`（或便捷入口 `task skills:validate`）。
+- 发布到 GitHub 前必须跑 `python3 scripts/validate-skills.py`（或本仓库 Python 工具链的便捷入口 `make skills-validate`）。

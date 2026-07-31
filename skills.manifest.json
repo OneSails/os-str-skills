@@ -7,9 +7,21 @@
   },
   "skills": [
     {
+      "name": "audit-code-quality",
+      "path": "audit-code-quality",
+      "description": "Audit codebases for requirement drift, redundant and dead code, parallel implementations, defensive bloat, branching sprawl, duplicate types, and unnecessary abstractions using evidence-first findings.",
+      "apps": {
+        "claude": true,
+        "codex": true,
+        "gemini": false,
+        "opencode": false,
+        "hermes": false
+      }
+    },
+    {
       "name": "docs-scaffold",
       "path": "docs-scaffold",
-      "description": "Scaffold the full AI-friendly docs directory standard, root AI guide files, required docs skeletons, ADR template, and project-native docs checks.",
+      "description": "Scaffold Chinese-named business documents, directory-specific writing standards, fact-maintenance conventions, ADR templates, and technology-stack-native docs checks.",
       "apps": {
         "claude": true,
         "codex": true,
@@ -21,7 +33,19 @@
     {
       "name": "docs-check",
       "path": "docs-check",
-      "description": "Audit an existing docs tree against the AI-friendly docs standard and produce a prioritized compliance report.",
+      "description": "Audit an existing docs tree for Chinese business filenames, directory-specific writing quality, fact accuracy, and daily/weekly convergence and archival.",
+      "apps": {
+        "claude": true,
+        "codex": true,
+        "gemini": false,
+        "opencode": false,
+        "hermes": false
+      }
+    },
+    {
+      "name": "docs-maintain",
+      "path": "docs-maintain",
+      "description": "Converge verified temporary implementation and planning updates from docs/80-dev and docs/50-planning into canonical fact documents, then archive completed source files.",
       "apps": {
         "claude": true,
         "codex": true,
@@ -33,7 +57,7 @@
     {
       "name": "docs-new-adr",
       "path": "docs-new-adr",
-      "description": "Create a numbered ADR with required frontmatter, sections, and supersession handling.",
+      "description": "Create a numbered ADR with a Chinese short-title filename, required frontmatter and sections, and supersession handling.",
       "apps": {
         "claude": true,
         "codex": true,

@@ -1,6 +1,4 @@
 interface:
   display_name: "Docs New ADR"
-  short_description: "Create numbered architecture decision records"
-  default_prompt: "Use $docs-new-adr to create a numbered architecture decision record for this decision."
-policy:
-  allow_implicit_invocation: true
+  short_description: "创建中文短标题的编号架构决策记录并维护取代链与状态元数据"
+  default_prompt: "Use $docs-new-adr to create a numbered architecture decision record with a Chinese short-title filename."
