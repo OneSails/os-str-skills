@@ -1,4 +1,4 @@
 interface:
   display_name: "Docs Check"
-  short_description: "审查中文业务文件名、目录编写质量、事实准确性以及 50/80 日周收敛"
-  default_prompt: "Use $docs-check to audit this repository for docs naming, directory writing quality, and 50/80 convergence."
+  short_description: "审查目录格式与50/80收敛，并跳过未授权保护目录"
+  default_prompt: "Use $docs-check to audit docs formats and 50/80 convergence while skipping protected directories without authorization."
