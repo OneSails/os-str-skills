@@ -21,7 +21,7 @@
     {
       "name": "docs-scaffold",
       "path": "docs-scaffold",
-      "description": "Scaffold Chinese-named business documents, directory-specific writing standards, fact-maintenance conventions, ADR templates, and technology-stack-native docs checks.",
+      "description": "Scaffold Chinese-named business documents, directory-specific writing standards, fact-maintenance conventions, ADR templates, and technology-stack-native docs checks. Conditionally scaffolds a .trae/design/ prototype index and AGENTS.md prototype-boundary declaration when the prototype directory exists.",
       "apps": {
         "claude": true,
         "codex": true,
@@ -33,7 +33,7 @@
     {
       "name": "docs-check",
       "path": "docs-check",
-      "description": "Audit an existing docs tree for Chinese business filenames, directory-specific writing quality, fact accuracy, and daily/weekly convergence and archival.",
+      "description": "Audit an existing docs tree for Chinese business filenames, directory-specific writing quality, fact accuracy, and daily/weekly convergence and archival. Conditionally audits the .trae/design/ prototype index, link validity, and prototype leakage when the directory exists.",
       "apps": {
         "claude": true,
         "codex": true,
@@ -45,7 +45,7 @@
     {
       "name": "docs-maintain",
       "path": "docs-maintain",
-      "description": "Converge verified temporary implementation and planning updates from docs/80-dev and docs/50-planning into canonical fact documents, then archive completed source files.",
+      "description": "Converge verified temporary implementation and planning updates from docs/80-dev and docs/50-planning into canonical fact documents, then archive completed source files. Conditionally maintains the .trae/design/ prototype index when the directory exists.",
       "apps": {
         "claude": true,
         "codex": true,

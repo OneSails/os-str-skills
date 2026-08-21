@@ -7,9 +7,9 @@
 | Skill | Path | Purpose |
 | --- | --- | --- |
 | `audit-code-quality` | `audit-code-quality/` | 证据优先审计需求偏离、冗余/死代码、多套实现、逻辑分叉、过度防御与不必要抽象 |
-| `docs-scaffold` | `docs-scaffold/` | 初始化中文业务文档结构、目录命名/内容格式、保护边界与技术栈原生校验入口 |
-| `docs-check` | `docs-check/` | 审查命名、内容格式与 50/80 收敛，默认跳过未授权的 60/70/99 内容 |
-| `docs-maintain` | `docs-maintain/` | 按日/周收敛 50/80 增量；60/70 未授权时跳过，99 仅生成候选并等待授权 |
+| `docs-scaffold` | `docs-scaffold/` | 初始化中文业务文档结构、目录命名/内容格式、保护边界与技术栈原生校验入口；存在 `.trae/design/` 时建原型索引与边界声明 |
+| `docs-check` | `docs-check/` | 审查命名、内容格式与 50/80 收敛，默认跳过未授权的 60/70/99 内容；条件审查 `.trae/design/` 原型索引与泄漏 |
+| `docs-maintain` | `docs-maintain/` | 按日/周收敛 50/80 增量；60/70 未授权时跳过，99 仅生成候选并等待授权；条件维护原型索引 |
 | `docs-new-adr` | `docs-new-adr/` | 按规范创建中文短标题编号 ADR，并维护 superseded 链 |
 
 仓库根目录的 `skills.manifest.json` 是发布清单；每个 skill 目录必须包含 `SKILL.md`，并推荐包含 `agents/openai.yaml`。

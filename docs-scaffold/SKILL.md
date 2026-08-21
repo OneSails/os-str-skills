@@ -4,9 +4,10 @@ description: >
   一键初始化「AI 友好 docs 目录标准」的完整结构：根目录三件套（AGENTS.md/CLAUDE.md/GEMINI.md）+
   docs/ 十一个必选目录 + 每目录 README（目标、边界、命名格式、内容格式）+ 中文业务文档名 + 必选文件骨架 +
   docs/templates/ADR模板.md + 按实际技术栈固化原生命令入口，并建立 50/80 增量文档按日、周收敛到
-  当前事实目录、授权后归档到 99 的维护约定，以及 60/70/99 的默认保护边界。建完即跑校验自证合规。
+  当前事实目录、授权后归档到 99 的维护约定，以及 60/70/99 的默认保护边界。检测到项目根存在
+  .trae/design/ 原型目录时，同步创建 90-ui-ux/原型索引.md 并在 AGENTS.md 补原型边界声明。建完即跑校验自证合规。
   Use when user asks to "初始化文档结构", "建 docs 目录", "按标准建文档", "scaffold docs",
-  "初始化十目录", "初始化十一目录", "docs 脚手架", or mentions "docs-scaffold" / "AI 友好 docs".
+  "初始化十目录", "初始化十一目录", "docs 脚手架", "建原型索引", or mentions "docs-scaffold" / "AI 友好 docs".
 ---
 
 # docs-scaffold — AI 友好 Docs 标准结构脚手架
@@ -33,16 +34,19 @@ description: >
 10. **按实际技术栈固化校验**：先识别语言、包管理器、README/CI 已用命令和现有 runner，再选择入口。Node 用 `package.json` scripts；Python 优先 `pyproject.toml` 对应工具、`tox`/`nox` 或现有 `Makefile`；Rust 优先 Cargo/现有 runner；Go 项目仅在已经采用 go-task 时扩展 `Taskfile.yml`。不要为了 docs 标准给非 Go 项目新建 Taskfile；没有统一 runner 时用 `scripts/docs/*.sh`。
 11. **必选文件非空**：每个骨架文件至少含 YAML frontmatter（`status / owner / last-reviewed`）+ 唯一一级标题 + 按目录内容格式给出的结构提示，杜绝「touch 空文件」和流水账式占位。
 12. **建完即验**：最后运行刚固化的项目原生 `docs:check` 与 `ai:check` 入口，两绿才算完成。校验默认不得打开 60/70/99 的文件内容。
+13. **原型目录只读关联（条件）**：仅当项目根存在 `.trae/design/` 时执行：创建 `docs/90-ui-ux/原型索引.md` 登记现有原型（相对链接 `../../.trae/design/…`，对应正式页面无法判定时填「待确认」）；AGENTS.md 的 Constraints 补一行原型边界声明，已存在的 AGENTS.md 仅在缺失该行时插入这一行（视为补缺失项）；只读取 `.trae/design/` 用于登记，不在其中创建、修改或删除任何文件，也不把原型内容写入 `src/ app/ pages/ components/ public/ assets/`，不把 `.trae/design` 加入 `.gitignore`。目录不存在（含仅有 `.trae/` 无 `design/`）时本条全部跳过，零影响。
 
 ## 执行流程
 
 ### Step 1 — 定位与盘点
 - 确认当前目录是项目根（含根标志文件）。
 - 扫描已存在的 `AGENTS.md / CLAUDE.md / GEMINI.md / README.md / docs/`，记录已存在项（后续 Step 中跳过）；对 60/70/99 只检查路径，不读取存量文件。
+- 检查项目根是否存在 `.trae/design/`（trae worker 原型区）。存在则记录「原型目录关联开启」，后续 Step 2/4/5 执行对应条件项；仅有 `.trae/` 无 `design/` 视为不存在。
 
 ### Step 2 — 根目录入口（仅缺失才建）
 按 `references/模板.md`「根入口模板」创建：
 - `AGENTS.md`（canonical AI 指令源；**顶部第二行必须**写「本仓库遵循 docs/ 目录规范，开始任务前必须先读 docs/README.md」——这是落地的第一道闸）。
+- 存在 `.trae/design/` 时：AGENTS.md 的 Constraints 增加原型边界声明行（模板见 `references/模板.md`）；已存在的 AGENTS.md 缺该行时只插入这一行，其余内容不动。
 - `CLAUDE.md`、`GEMINI.md`（各一行桥接，引用 AGENTS.md）。
 - `README.md`（给人：价值 + 快速开始 + 命令 + 文档入口）。
 - `.env.example`（只放占位值）、`.gitignore`（补密钥 / 本地数据 / 日志 / 构建产物）。
@@ -51,12 +55,13 @@ description: >
 按模板创建，含 `Read First` 固定读取顺序：`AGENTS.md → 00-context/硬约束.md → 00-context/项目简介.md → 20-architecture/架构概览.md → 30-engineering/命令清单.md → 30-engineering/AI编码指南.md`，并写入每日/每周维护提醒。
 
 ### Step 4 — 十一个目录 + 各 README（含编写要求）
-对照 `references/目录结构.md` 创建十一个目录，每个放一个包含「目标 / 放什么 / 不放什么 / 命名格式 / 内容格式 / 编写要求」的 README（内容取自 `references/模板.md`）。十一个目录：`00-context / 10-product / 20-architecture / 30-engineering / 40-operations / 50-planning / 60-marketing / 70-research / 80-dev / 90-ui-ux / 99-archive`。对保护目录只创建缺失的标准骨架，不读取或覆盖存量内容。
+对照 `references/目录结构.md` 创建十一个目录，每个放一个包含「目标 / 放什么 / 不放什么 / 命名格式 / 内容格式 / 编写要求」的 README（内容取自 `references/模板.md`）。十一个目录：`00-context / 10-product / 20-architecture / 30-engineering / 40-operations / 50-planning / 60-marketing / 70-research / 80-dev / 90-ui-ux / 99-archive`。对保护目录只创建缺失的标准骨架，不读取或覆盖存量内容。存在 `.trae/design/` 时，**新建**的 90-ui-ux README 在「放什么」额外提及原型索引；已存在的 README 只在报告中建议补充，不自动改写。
 
 ### Step 5 — 必选文件骨架（非空）
 对照 `references/目录结构.md`「必选文件清单」，使用中文业务文件名；每个文件至少含 frontmatter + 标题 + 与目录写作标准一致的结构提示。两个重点写实的：
 - `00-context/硬约束.md`：技术、安全、架构三类硬约束。
 - `30-engineering/AI编码指南.md`：任务前检查、验证、边界、日/周文档收敛、评审清单。
+- 存在 `.trae/design/` 时：创建 `docs/90-ui-ux/原型索引.md`（模板见 `references/模板.md`），登记现有原型；无原型时表格仅保留表头。
 
 ### Step 6 — 决策目录与 ADR 模板
 - 建 `docs/20-architecture/decisions/`（用于 ADR，默认命名 `NNNN-中文短标题.md`）。
@@ -93,6 +98,7 @@ scripts/docs/check.sh && scripts/docs/ai-check.sh
 - `20-architecture/` 文档按当前架构事实组织，包含边界、职责、关系、约束与图示，不记录实施流水账。
 - 项目原生命令入口中的 `docs:check` + `ai:check` 通过。
 - `AGENTS.md` 顶部含「遵循 docs/ 目录规范、先读 docs/README.md」的强制声明。
+- 项目根存在 `.trae/design/` 时：`原型索引.md` 非空且含「## 原型登记」表，AGENTS.md 含原型边界声明；目录不存在时未创建原型索引。
 
 ## 详细模板
 
