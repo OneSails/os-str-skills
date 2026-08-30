@@ -24,6 +24,7 @@ description: >
 - 改变系统边界或事实来源（source of truth）
 - 改变安全或鉴权策略
 - 做出明确的技术债妥协（并说明为何接受）
+- 改变智能体路径的 `agentic / workflow / hybrid` 模式、重要决策命题的权威 owner、通用边界政策、唯一正式副作用入口或批准架构级例外
 
 如果用户的决策只是「实现细节」「常规选型」「可逆的小改动」，**先提示**：「这个决策可能不需要 ADR——它更像实现细节。确认仍要记录吗？」让用户决定，不擅自写。
 
@@ -38,6 +39,7 @@ description: >
 5. **填充 frontmatter**：`adr=<序号>`、`status: proposed`（默认，除非用户明确 accepted）、`date=<今天>`、`superseded-by: ""`。
 6. **取代旧决策时更新链**：若新 ADR 取代旧 ADR，把旧 ADR 的 `status` 改为 `superseded`、`superseded-by` 指向新序号。
 7. **不回收序号**：序号只增不减，即便某 ADR 被废弃。
+8. **智能体边界变更可追溯（条件）**：存在 `docs/00-context/智能体边界规范.md` 时，涉及路径模式、决策 owner、权威政策、正式副作用入口或架构例外的 ADR 必须填写受影响的 `decision-ids` 与 `policy-impact`；普通用户的一次会话确认不能作为批准架构政策的依据。
 
 ## 执行流程
 
@@ -70,6 +72,8 @@ TITLE_PART=$(printf '%s' "{中文短标题}" | sed 's#[/\\]#-#g; s/[[:space:]][[
 ### Step 3 — 套模板写文件
 从 `references/ADR模板.md` 取模板，填 frontmatter（`adr: $NUM`、`status: proposed`、`date: <今天>`、`superseded-by: ""`），写 `$NUM-$TITLE_PART.md`。标题转换后为空时停止并要求提供有效中文短标题。
 
+若 ADR 影响智能体边界，再填写 `decision-ids` 和 `policy-impact`，并在 Decision 中说明唯一 owner、规范/决策清单更新位置和迁移后的唯一副作用路径。无法确认批准主体或影响范围时保持 `proposed`，不得写成已接受项目政策。
+
 ### Step 4 — 引导填四段
 向用户提问（或据上下文推断）填实：
 - **Context**：为什么需要这个决策？背景、驱动因素、约束。
@@ -100,6 +104,7 @@ ls docs/20-architecture/decisions/   # 确认序号无重复且新号为历史�
 
 - 文件名 `NNNN-中文短标题.md`，序号无重复且只增不减。
 - frontmatter 含 `adr / status / date / superseded-by`。
+- 智能体边界 ADR 额外含 `decision-ids / policy-impact`，且批准依据不是普通会话确认。
 - 四段正文非空（至少 Context + Decision 有实质内容）。
 - 若取代旧 ADR，旧 ADR 的状态与 `superseded-by` 已更新。
 

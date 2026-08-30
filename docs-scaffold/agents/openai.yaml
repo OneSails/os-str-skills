@@ -1,4 +1,4 @@
 interface:
   display_name: "Docs Scaffold"
-  short_description: "创建目录命名与内容格式、保护边界及原生校验入口"
-  default_prompt: "Use $docs-scaffold to initialize concise directory formats, protected-directory boundaries, and stack-native docs checks."
+  short_description: "创建 AI 友好文档、50/80 收敛确认流程及原生校验入口"
+  default_prompt: "Use $docs-scaffold to initialize directory formats, protected-directory boundaries, a confirmed 50/80 convergence workflow, and stack-native docs checks."

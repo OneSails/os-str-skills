@@ -9,7 +9,7 @@
     {
       "name": "audit-code-quality",
       "path": "audit-code-quality",
-      "description": "Audit codebases for requirement drift, redundant and dead code, parallel implementations, defensive bloat, branching sprawl, duplicate types, and unnecessary abstractions using evidence-first findings.",
+      "description": "Audit codebases for requirement drift, redundant and dead code, parallel implementations, agent decision-boundary violations, hidden business fallbacks, duplicate side-effect paths, and unnecessary abstractions using evidence-first findings.",
       "apps": {
         "claude": true,
         "codex": true,
@@ -21,7 +21,7 @@
     {
       "name": "docs-scaffold",
       "path": "docs-scaffold",
-      "description": "Scaffold Chinese-named business documents, directory-specific writing standards, fact-maintenance conventions, ADR templates, and technology-stack-native docs checks. Conditionally scaffolds a .trae/design/ prototype index and AGENTS.md prototype-boundary declaration when the prototype directory exists.",
+      "description": "Scaffold Chinese-named business documents, directory-specific writing standards, a confirmed 50/80 convergence workflow, ADR templates, and stack-native checks. Conditionally creates a prototype index and, for agent systems, one canonical agent boundary policy and project decision map.",
       "apps": {
         "claude": true,
         "codex": true,
@@ -33,7 +33,7 @@
     {
       "name": "docs-check",
       "path": "docs-check",
-      "description": "Audit an existing docs tree for Chinese business filenames, directory-specific writing quality, fact accuracy, and daily/weekly convergence and archival. Conditionally audits the .trae/design/ prototype index, link validity, and prototype leakage when the directory exists.",
+      "description": "Audit an existing docs tree for naming, writing quality, fact accuracy, and convergence, with a lightweight reminder for local 50/80 files older than seven days. Conditionally audits prototype linkage and agent-system policy uniqueness.",
       "apps": {
         "claude": true,
         "codex": true,
@@ -45,7 +45,7 @@
     {
       "name": "docs-maintain",
       "path": "docs-maintain",
-      "description": "Converge verified temporary implementation and planning updates from docs/80-dev and docs/50-planning into canonical fact documents, then archive completed source files. Conditionally maintains the .trae/design/ prototype index when the directory exists.",
+      "description": "Present a scoped 50/80 convergence list, wait for confirmation, then update canonical facts and archive the listed sources. Conditionally maintains prototype linkage and agent decision maps while preserving one canonical agent policy.",
       "apps": {
         "claude": true,
         "codex": true,
@@ -57,7 +57,7 @@
     {
       "name": "docs-new-adr",
       "path": "docs-new-adr",
-      "description": "Create a numbered ADR with a Chinese short-title filename, required frontmatter and sections, and supersession handling.",
+      "description": "Create a numbered ADR with a Chinese short-title filename, required sections, supersession handling, and conditional traceability for agent path-mode, decision-owner, policy, side-effect, or architecture-exception changes.",
       "apps": {
         "claude": true,
         "codex": true,

@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "skills.manifest.json"
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 REFERENCE_RE = re.compile(r"references/[\w./-]+", re.UNICODE)
+AGENT_POLICY_ID = "agent-deterministic-boundary"
+AGENT_POLICY_PATH = ROOT / "docs-scaffold" / "references" / "智能体与确定性代码边界规范.md"
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, str], str]:
@@ -139,6 +141,158 @@ def find_skill_dirs() -> list[Path]:
     return sorted(path for path in ROOT.iterdir() if path.is_dir() and (path / "SKILL.md").exists())
 
 
+def validate_agent_boundary_integration() -> list[str]:
+    """Ensure the agent boundary has one template source and all lifecycle skills use it."""
+    errors: list[str] = []
+    if not AGENT_POLICY_PATH.exists():
+        return [f"missing canonical agent boundary template: {AGENT_POLICY_PATH.relative_to(ROOT)}"]
+
+    try:
+        frontmatter, policy_body = parse_frontmatter(AGENT_POLICY_PATH)
+    except ValueError as exc:
+        return [f"{AGENT_POLICY_PATH.relative_to(ROOT)}: {exc}"]
+
+    expected_frontmatter = {
+        "policy-id": AGENT_POLICY_ID,
+        "normative": "true",
+    }
+    for key, expected in expected_frontmatter.items():
+        if frontmatter.get(key) != expected:
+            errors.append(
+                f"{AGENT_POLICY_PATH.relative_to(ROOT)}: {key} must be {expected!r}"
+            )
+    if not frontmatter.get("policy-version"):
+        errors.append(f"{AGENT_POLICY_PATH.relative_to(ROOT)}: missing policy-version")
+
+    for heading in [
+        "## 3. 总原则",
+        "## 4. 运行模式",
+        "## 11. 授权和例外",
+        "## 12. 新增确定性逻辑的六问门禁",
+        "## 15. 多 Agent 系统的附加边界",
+        "## 17. 评测和测试",
+        "## 20. 用于生成指导文档的 Skill 要求",
+    ]:
+        if heading not in policy_body:
+            errors.append(f"{AGENT_POLICY_PATH.relative_to(ROOT)}: missing heading {heading}")
+
+    policy_sources: list[Path] = []
+    marker = f"policy-id: {AGENT_POLICY_ID}"
+    for path in ROOT.rglob("*.md"):
+        if ".git" in path.parts:
+            continue
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except UnicodeDecodeError:
+            continue
+        if marker in lines:
+            policy_sources.append(path)
+    if policy_sources != [AGENT_POLICY_PATH]:
+        rendered = ", ".join(str(path.relative_to(ROOT)) for path in policy_sources) or "none"
+        errors.append(
+            f"{AGENT_POLICY_ID} must have exactly one editable template source; found: {rendered}"
+        )
+
+    required_markers = {
+        ROOT / "docs-scaffold" / "SKILL.md": [
+            "references/智能体与确定性代码边界规范.md",
+            "docs/00-context/智能体边界规范.md",
+            "docs/20-architecture/智能体决策清单.md",
+            "docs/30-engineering/AI变更评审清单.md",
+        ],
+        ROOT / "docs-scaffold" / "references" / "模板.md": [
+            "docs/00-context/智能体边界规范.md",
+            "docs/20-architecture/智能体决策清单.md",
+            "AI变更评审清单.md",
+            "新增确定性逻辑六问门禁",
+        ],
+        ROOT / "docs-scaffold" / "references" / "命令适配.md": [
+            "AGENT_POLICY=\"docs/00-context/智能体边界规范.md\"",
+            "AGENT_DECISIONS=\"docs/20-architecture/智能体决策清单.md\"",
+            "AGENT_REVIEW=\"docs/30-engineering/AI变更评审清单.md\"",
+            "POLICY_ID_COUNT",
+        ],
+        ROOT / "docs-check" / "SKILL.md": ["智能体系统边界", AGENT_POLICY_ID],
+        ROOT / "docs-check" / "references" / "检查清单.md": [
+            "## K. 智能体系统边界",
+            "docs/20-architecture/智能体决策清单.md",
+        ],
+        ROOT / "docs-maintain" / "SKILL.md": [
+            "智能体规范单源收敛",
+            "docs/20-architecture/智能体决策清单.md",
+        ],
+        ROOT / "audit-code-quality" / "references" / "审计规则.md": [
+            "### 1.7 智能体系统边界",
+            "第二套业务 fallback",
+        ],
+        ROOT / "docs-new-adr" / "SKILL.md": ["decision-ids", "policy-impact"],
+    }
+    for path, markers in required_markers.items():
+        if not path.exists():
+            errors.append(f"agent boundary integration file is missing: {path.relative_to(ROOT)}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        for required_marker in markers:
+            if required_marker not in text:
+                errors.append(
+                    f"{path.relative_to(ROOT)}: missing agent boundary integration marker {required_marker!r}"
+                )
+    return errors
+
+
+def validate_convergence_workflow_integration() -> list[str]:
+    """Keep the lightweight 50/80 convergence workflow consistent across skills."""
+    errors: list[str] = []
+    required_markers = {
+        ROOT / "docs-scaffold" / "SKILL.md": [
+            "本地最后修改时间超过 7 天",
+            "完成证据、待收敛的已验证事实",
+            "用户确认清单后",
+        ],
+        ROOT / "docs-scaffold" / "references" / "模板.md": [
+            "本地最后修改时间超过 7 天",
+            "用户确认后才按目标目录 README 更新事实",
+            "确认只覆盖清单范围",
+        ],
+        ROOT / "docs-scaffold" / "references" / "命令适配.md": [
+            "-mtime +7",
+            "STALE_AFTER_DAYS = 7",
+            "docs:reminder:",
+        ],
+        ROOT / "docs-check" / "SKILL.md": [
+            "本地最后修改时间超过 7 天",
+            "⏰ 收敛提醒（不计入分级）",
+        ],
+        ROOT / "docs-check" / "references" / "检查清单.md": [
+            "确认只覆盖清单范围",
+            "提醒不计为 ❌ 或 ⚠️",
+        ],
+        ROOT / "docs-maintain" / "SKILL.md": [
+            "收敛确认清单",
+            "严格按确认清单执行",
+            "执行中发现的新文件、额外冲突或范围扩大项全部跳过",
+        ],
+        ROOT / "docs-maintain" / "references" / "收敛映射.md": [
+            "## 收敛确认清单",
+            "没有新事实时明确标注“仅归档”",
+        ],
+        ROOT / "audit-code-quality" / "SKILL.md": [
+            "显式排除 `docs/60-marketing/`、`docs/70-research/`、`docs/99-archive/`",
+        ],
+    }
+    for path, markers in required_markers.items():
+        if not path.exists():
+            errors.append(f"convergence integration file is missing: {path.relative_to(ROOT)}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        for marker in markers:
+            if marker not in text:
+                errors.append(
+                    f"{path.relative_to(ROOT)}: missing convergence workflow marker {marker!r}"
+                )
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate skills in this repository.")
     parser.add_argument("--list", action="store_true", help="List manifest skills without full validation")
@@ -171,6 +325,9 @@ def main() -> int:
         path = entry.get("path")
         if path not in actual_paths:
             errors.append(f"manifest path does not contain a skill: {path}")
+
+    errors.extend(validate_agent_boundary_integration())
+    errors.extend(validate_convergence_workflow_integration())
 
     if errors:
         for error in errors:

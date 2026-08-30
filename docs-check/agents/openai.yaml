@@ -1,4 +1,4 @@
 interface:
   display_name: "Docs Check"
-  short_description: "审查目录格式与50/80收敛，并跳过未授权保护目录"
-  default_prompt: "Use $docs-check to audit docs formats and 50/80 convergence while skipping protected directories without authorization."
+  short_description: "审查文档结构并提醒超过7天的50/80增量"
+  default_prompt: "Use $docs-check to audit docs formats, lightly remind about local 50/80 files older than seven days, and skip protected directories without authorization."

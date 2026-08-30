@@ -1,4 +1,4 @@
 interface:
   display_name: "Docs Maintain"
-  short_description: "收敛50/80增量，按授权边界同步并生成归档候选"
-  default_prompt: "Use $docs-maintain to merge verified 50/80 updates within authorization boundaries and report archive candidates without writing to 99 automatically."
+  short_description: "确认后收敛并归档50/80增量"
+  default_prompt: "Use $docs-maintain to present one scoped convergence list, wait for confirmation, then update canonical facts and move the listed 50/80 sources to 99."

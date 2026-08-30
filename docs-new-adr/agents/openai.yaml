@@ -1,4 +1,4 @@
 interface:
   display_name: "Docs New ADR"
-  short_description: "创建中文短标题的编号架构决策记录并维护取代链与状态元数据"
+  short_description: "创建编号 ADR，记录智能体边界变更并维护取代链"
   default_prompt: "Use $docs-new-adr to create a numbered architecture decision record with a Chinese short-title filename."

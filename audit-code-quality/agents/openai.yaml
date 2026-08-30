@@ -1,4 +1,4 @@
 interface:
   display_name: "Code Quality Audit"
-  short_description: "证据优先审计冗余代码、多套实现、逻辑分叉与过度防御"
+  short_description: "审计多套实现、智能体决策越界、逻辑分叉与过度防御"
   default_prompt: "Use $audit-code-quality to audit this repository for requirement drift, redundant code, parallel implementations, defensive bloat, and unnecessary abstractions."

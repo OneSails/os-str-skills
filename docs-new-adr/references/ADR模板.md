@@ -18,6 +18,7 @@
 - 改变系统边界或事实来源（如引入新的事实来源、改变服务边界）
 - 改变安全或鉴权策略（如引入 OAuth、改密钥管理方式）
 - 做出明确的技术债妥协（如「暂不实现 X，因为 Y」，并接受其代价）
+- 改变智能体路径模式、重要决策命题的权威 owner、通用智能体边界政策、唯一正式副作用入口或架构级例外
 
 **通常不写**（劝退，除非用户坚持）：
 - 纯实现细节（用什么设计模式、函数怎么拆）
@@ -36,6 +37,8 @@ adr: 0001
 status: accepted        # proposed | accepted | deprecated | superseded
 date: 2026-06-13
 superseded-by: ""
+decision-ids: []        # 条件：仅智能体边界变更填写
+policy-impact: none     # none | mapping | policy | exception
 ---
 
 # ADR-0001: {简短标题}
@@ -68,6 +71,7 @@ superseded-by: ""
 > `adr` 序号必须与文件名前缀一致（`ADR-0001` ↔ `0001-数据库选型.md`）。
 > `date` 用 ISO 格式 `YYYY-MM-DD`。
 > 文件名默认使用简洁中文短标题；即使输入是英文，也先归纳为中文短标题。用户明确要求原文或项目规范另有要求时例外。README、配置等通用/生态文件不受此规则影响。
+> 智能体边界 ADR 填写受影响的 `decision-ids` 与 `policy-impact`。改变运行模式、owner、通用政策、正式副作用入口或架构例外时，Decision 必须指出唯一权威源和迁移后的单一路径；普通用户的一次会话确认不能将 ADR 直接批准为 `accepted`。
 
 ---
 
