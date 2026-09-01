@@ -7,8 +7,8 @@
 | Skill | Path | Purpose |
 | --- | --- | --- |
 | `audit-code-quality` | `audit-code-quality/` | 证据优先审计需求偏离、冗余/死代码、多套实现与过度防御；条件核对智能体决策 owner、业务 fallback、平行合同和副作用入口 |
-| `docs-scaffold` | `docs-scaffold/` | 初始化中文业务文档、保护边界、50/80 收敛确认流程与原生校验入口；条件生成原型索引，以及单一权威智能体边界规范、决策清单和 AI 编码入口 |
-| `docs-check` | `docs-check/` | 审查命名与内容格式，并对本地超过 7 天的 50/80 增量做轻量收敛提醒；条件审查原型关联及智能体规范单源、路径模式、决策 owner 与副作用边界 |
+| `docs-scaffold` | `docs-scaffold/` | 初始化中文业务文档、保护边界、50/80 收敛确认流程与原生校验入口，并在 AGENTS.md（Behavior 段）与 AI编码指南（行为准则章）内置写码四律（先想后写/简单优先/外科手术式修改/目标驱动验证），存量文件仅补缺失段；条件生成原型索引，以及单一权威智能体边界规范、决策清单和 AI 编码入口 |
+| `docs-check` | `docs-check/` | 审查命名与内容格式、AGENTS Behavior 段与 AI编码指南行为准则章的成对与一致，并对本地超过 7 天的 50/80 增量做轻量收敛提醒；条件审查原型关联及智能体规范单源、路径模式、决策 owner 与副作用边界 |
 | `docs-maintain` | `docs-maintain/` | 在用户确认清单后收敛并归档 50/80 增量；条件维护原型索引和智能体决策清单，不把增量或会话确认收敛成第二套合同 |
 | `docs-new-adr` | `docs-new-adr/` | 创建中文短标题编号 ADR、维护 superseded 链，并记录智能体边界模式、owner、政策或副作用入口变更 |
 
@@ -80,6 +80,7 @@ python3 scripts/validate-skills.py
 - `agents/openai.yaml` 存在且 `default_prompt` 包含 `$skill-name`
 - `skills.manifest.json` 与实际 skill 目录一致
 - 智能体边界规范在仓库中只有一个模板源，相关 Skills 与校验入口均已接入
+- 写码四律（先想后写 / 简单优先 / 外科手术式修改 / 目标驱动验证）在 scaffold 模板、check 清单与 ai-check 闸门中保持一致
 - 50/80 的“完成时确认收敛、超过 7 天轻量提醒、确认后更新事实并移动源文件”流程在相关 Skills、模板与校验入口中保持一致
 
 ## Repository Rules

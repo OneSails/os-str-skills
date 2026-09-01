@@ -293,6 +293,60 @@ def validate_convergence_workflow_integration() -> list[str]:
     return errors
 
 
+BEHAVIOR_LAWS = ["先想后写", "简单优先", "外科手术式修改", "目标驱动验证"]
+
+
+def validate_behavior_guidelines_integration() -> list[str]:
+    """Keep the AI coding behavior laws consistent across skills and check gates."""
+    errors: list[str] = []
+    required_markers = {
+        ROOT / "docs-scaffold" / "SKILL.md": [
+            "## Behavior",
+            "行为准则",
+            *BEHAVIOR_LAWS,
+        ],
+        ROOT / "docs-scaffold" / "references" / "模板.md": [
+            "## Behavior（AI 编码行为准则）",
+            "## 行为准则（写码四律）",
+            *BEHAVIOR_LAWS,
+        ],
+        ROOT / "docs-scaffold" / "references" / "命令适配.md": [
+            'grep -q "## Behavior" AGENTS.md',
+            'grep -q "## 行为准则" docs/30-engineering/AI编码指南.md',
+            *BEHAVIOR_LAWS,
+        ],
+        ROOT / "docs-scaffold" / "references" / "目录结构.md": [
+            "## Behavior",
+            "## 行为准则",
+        ],
+        ROOT / "docs-check" / "SKILL.md": [
+            "## Behavior",
+            "## 行为准则",
+            *BEHAVIOR_LAWS,
+        ],
+        ROOT / "docs-check" / "references" / "检查清单.md": [
+            "## Behavior",
+            "## 行为准则",
+            *BEHAVIOR_LAWS,
+        ],
+        ROOT / "audit-code-quality" / "references" / "审计规则.md": [
+            "外科手术式偏离",
+            "简单优先",
+        ],
+    }
+    for path, markers in required_markers.items():
+        if not path.exists():
+            errors.append(f"behavior guidelines integration file is missing: {path.relative_to(ROOT)}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        for marker in markers:
+            if marker not in text:
+                errors.append(
+                    f"{path.relative_to(ROOT)}: missing behavior guidelines marker {marker!r}"
+                )
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate skills in this repository.")
     parser.add_argument("--list", action="store_true", help="List manifest skills without full validation")
@@ -328,6 +382,7 @@ def main() -> int:
 
     errors.extend(validate_agent_boundary_integration())
     errors.extend(validate_convergence_workflow_integration())
+    errors.extend(validate_behavior_guidelines_integration())
 
     if errors:
         for error in errors:

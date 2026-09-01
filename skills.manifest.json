@@ -21,7 +21,7 @@
     {
       "name": "docs-scaffold",
       "path": "docs-scaffold",
-      "description": "Scaffold Chinese-named business documents, directory-specific writing standards, a confirmed 50/80 convergence workflow, ADR templates, and stack-native checks. Conditionally creates a prototype index and, for agent systems, one canonical agent boundary policy and project decision map.",
+      "description": "Scaffold Chinese-named business documents, directory-specific writing standards, a confirmed 50/80 convergence workflow, ADR templates, stack-native checks, and AI coding behavior laws (think before coding, simplicity first, surgical changes, goal-driven verification) embedded into AGENTS.md and the AI coding guide with missing-section-only supplements for existing files. Conditionally creates a prototype index and, for agent systems, one canonical agent boundary policy and project decision map.",
       "apps": {
         "claude": true,
         "codex": true,
@@ -33,7 +33,7 @@
     {
       "name": "docs-check",
       "path": "docs-check",
-      "description": "Audit an existing docs tree for naming, writing quality, fact accuracy, and convergence, with a lightweight reminder for local 50/80 files older than seven days. Conditionally audits prototype linkage and agent-system policy uniqueness.",
+      "description": "Audit an existing docs tree for naming, writing quality, fact accuracy, and convergence, verify the paired AI behavior-law sections in AGENTS.md and the AI coding guide, with a lightweight reminder for local 50/80 files older than seven days. Conditionally audits prototype linkage and agent-system policy uniqueness.",
       "apps": {
         "claude": true,
         "codex": true,

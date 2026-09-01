@@ -3,7 +3,9 @@ name: docs-scaffold
 description: >
   一键初始化「AI 友好 docs 目录标准」的完整结构：根目录三件套（AGENTS.md/CLAUDE.md/GEMINI.md）+
   docs/ 十一个必选目录 + 每目录 README（目标、边界、命名格式、内容格式）+ 中文业务文档名 + 必选文件骨架 +
-  docs/templates/ADR模板.md + 按实际技术栈固化原生命令入口，并建立 50/80 方案或阶段实施完成后
+  docs/templates/ADR模板.md + 按实际技术栈固化原生命令入口，并在 AGENTS.md（Behavior 段）与
+  AI编码指南（行为准则章）内置写码行为准则（先想后写、简单优先、外科手术式修改、目标驱动验证），
+  已存在的这两个文件仅在缺失对应段落时插入补齐，其余内容不动；同时建立 50/80 方案或阶段实施完成后
   先展示清单、经用户确认再收敛事实并归档到 99，以及本地超过 7 天即提醒的维护约定和
   60/70/99 默认保护边界。检测到项目根存在
   .trae/design/ 原型目录时，同步创建 90-ui-ux/原型索引.md 并在 AGENTS.md 补原型边界声明；
@@ -42,6 +44,7 @@ description: >
 14. **原型目录只读关联（条件）**：仅当项目根存在 `.trae/design/` 时执行：创建 `docs/90-ui-ux/原型索引.md` 登记现有原型（相对链接 `../../.trae/design/…`，对应正式页面无法判定时填「待确认」）；AGENTS.md 的 Constraints 补一行原型边界声明，已存在的 AGENTS.md 仅在缺失该行时插入这一行（视为补缺失项）；只读取 `.trae/design/` 用于登记，不在其中创建、修改或删除任何文件，也不把原型内容写入 `src/ app/ pages/ components/ public/ assets/`，不把 `.trae/design` 加入 `.gitignore`。目录不存在（含仅有 `.trae/` 无 `design/`）时本条全部跳过，零影响。
 15. **智能体边界单一规范源（条件）**：用户明确说明项目包含 Agent/LLM 语义决策，或代码、依赖、配置、现有文档明确出现 Agent、Skill、Tool 调用、模型规划或模型驱动副作用时，创建 `docs/00-context/智能体边界规范.md`，其唯一模板源是 `references/智能体与确定性代码边界规范.md`。`AGENTS.md`、`硬约束.md`、`AI编码指南.md` 和 PR/CI 只能引用或校验该文件，不得复制一份可独立修改的边界合同。证据不足时不猜测项目是智能体系统，在报告中列为待确认。
 16. **智能体路径先盘点再生成（条件）**：启用智能体边界时，先识别每条路径属于 `agentic / workflow / hybrid`，盘点重要决策命题、当前 owner、权威政策、执行点、UI 投影、失败行为和正式副作用入口。无法从当前事实确认的字段写「待确认」，不得把生成会话中的用户偏好写成永久项目政策。
+17. **行为准则无条件内置（存量补缺失）**：所有项目（不区分是否为智能体系统）都在 `AGENTS.md` 的 `## Behavior` 段写入口径的四律摘要，并在 `docs/30-engineering/AI编码指南.md` 的 `## 行为准则（写码四律）` 章写详细展开。已存在的这两个文件按「补缺失项」处理：仅当对应段落（标题级判断）缺失时插入模板段落，插入位置遵循模板结构（Behavior 在 Constraints 之后、行为准则在 Before Any Task 之后），其余内容一律不动；已含等价段落时不重复插入，只在报告中说明。
 
 ## 执行流程
 
@@ -57,6 +60,7 @@ description: >
 - 存在 `.trae/design/` 时：AGENTS.md 的 Constraints 增加原型边界声明行（模板见 `references/模板.md`）；已存在的 AGENTS.md 缺该行时只插入这一行，其余内容不动。
 - 启用智能体边界时：AGENTS.md 的 Constraints 增加 `docs/00-context/智能体边界规范.md` 唯一权威源声明和任务前必读要求；只写引用与执行要求，不复制规范正文。
 - `CLAUDE.md`、`GEMINI.md`（各一行桥接，引用 AGENTS.md）。
+- `AGENTS.md` 新建时含 `## Behavior（AI 编码行为准则）` 四律摘要段（见 Critical Rule 17）；已存在的 AGENTS.md 缺该段时按模板插入，其余内容不动。
 - `README.md`（给人：价值 + 快速开始 + 命令 + 文档入口）。
 - `.env.example`（只放占位值）、`.gitignore`（补密钥 / 本地数据 / 日志 / 构建产物）。
 
@@ -69,7 +73,7 @@ description: >
 ### Step 5 — 必选文件骨架（非空）
 对照 `references/目录结构.md`「必选文件清单」，使用中文业务文件名；每个文件至少含 frontmatter + 标题 + 与目录写作标准一致的结构提示。两个重点写实的：
 - `00-context/硬约束.md`：技术、安全、架构三类硬约束。
-- `30-engineering/AI编码指南.md`：任务前检查、验证、边界、50/80 收敛确认与 7 天提醒、评审清单。
+- `30-engineering/AI编码指南.md`：任务前检查、写码四律行为准则、验证、边界、50/80 收敛确认与 7 天提醒、评审清单。已存在的该文件缺 `## 行为准则` 章时按模板插入该章（含四条自检项进评审清单的指引），其余内容不动。
 - 启用智能体边界时：
   - 从 `references/智能体与确定性代码边界规范.md` 创建唯一规范源 `docs/00-context/智能体边界规范.md`，替换日期并按已验证项目事实填写采用记录；不删减六条硬约束、三种运行模式、六问门禁、授权边界、测试分层与 Skill 生成要求。
   - 创建 `docs/20-architecture/智能体决策清单.md`，按实际路径登记运行模式、决策命题、唯一 owner、政策源、执行点、投影、失败行为和副作用入口；未知项填「待确认」。该文件记录项目映射，不重新定义通用政策。
@@ -112,6 +116,7 @@ scripts/docs/check.sh && scripts/docs/ai-check.sh
 - `80-dev/README.md` 明确 `YYYY-MM-DD-<中文主题>.md` 和三段式正文；`AGENTS.md`、docs 总入口、50/80 README 与 AI 指南明确“完成时确认收敛、超过 7 天即提醒、确认后同步事实并移动到 99”。
 - 根入口和 AI 指南明确 60/70 默认不读不写、99 默认不读且禁止自动维护已有归档。
 - 必选文件全部非空，关键文件 frontmatter 齐全。
+- `AGENTS.md` 含 `## Behavior` 四律摘要，`30-engineering/AI编码指南.md` 含 `## 行为准则` 详细章与四条自检项；存量文件只补了缺失段落，未改动其余内容。
 - `20-architecture/` 文档按当前架构事实组织，包含边界、职责、关系、约束与图示，不记录实施流水账。
 - 项目原生命令入口中的 `docs:check` + `ai:check` 通过。
 - `AGENTS.md` 顶部含「遵循 docs/ 目录规范、先读 docs/README.md」的强制声明。

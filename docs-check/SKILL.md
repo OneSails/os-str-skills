@@ -3,7 +3,9 @@ name: docs-check
 description: >
   深度审查项目 docs/ 是否符合「AI 友好 docs 目录标准」，输出分级报告与修复动作。除存在性外，
   检查目录专属命名/内容格式、中文业务文件名、frontmatter、ADR、事实文档是否写成当前事实而非流水账、
-  50/80 增量治理和受保护目录边界，以及命令入口是否匹配技术栈；对本地最后修改时间超过 7 天的
+  50/80 增量治理和受保护目录边界，以及命令入口是否匹配技术栈；并审查 AGENTS.md 的 Behavior 段与
+  AI编码指南的行为准则章是否包含写码四律（先想后写、简单优先、外科手术式修改、目标驱动验证），
+  缺失时给出按 docs-scaffold 补缺失段的修复动作。对本地最后修改时间超过 7 天的
   50/80 日期前缀文件做轻量收敛提醒，默认不读取 60/70/99 内容。
   项目根存在 .trae/design/ 原型目录时，追加条件维度：原型索引登记、链接有效性与原型泄漏边界。
   项目包含智能体/LLM 语义决策路径时，追加条件维度：唯一边界规范源、路径模式、决策 owner、
@@ -33,7 +35,7 @@ description: >
 1. **目录齐全性**：十一个必选目录是否都在（`00-context / 10-product / 20-architecture / 30-engineering / 40-operations / 50-planning / 60-marketing / 70-research / 80-dev / 90-ui-ux / 99-archive`）。
 2. **README 编写约定**：非保护目录 README 是否含「目标 / 放什么 / 不放什么 / 命名格式 / 内容格式 / 编写要求」，且要求适合该目录；保护目录默认只查路径。
 3. **中文业务文件名**：非保护目录中，除 README、AI 入口、配置、生态固定文件和命令脚本等通用文件外，业务文档是否使用中文文件名。存量英文文件只报告迁移建议与引用影响，不自动改名；未经授权不枚举 60/70/99 文件名。
-4. **关键文件有效性**：非保护目录必选文件是否包含 frontmatter、唯一一级标题、目录所需结构和实质内容。重点查 `00-context/硬约束.md`、`20-architecture/架构概览.md`、`30-engineering/AI编码指南.md`。
+4. **关键文件有效性**：非保护目录必选文件是否包含 frontmatter、唯一一级标题、目录所需结构和实质内容。重点查 `00-context/硬约束.md`、`20-architecture/架构概览.md`、`30-engineering/AI编码指南.md`。其中 AI 行为合同两处必须齐且一致：`AGENTS.md` 的 `## Behavior` 段含四律摘要（先想后写 / 简单优先 / 外科手术式修改 / 目标驱动验证），`30-engineering/AI编码指南.md` 的 `## 行为准则` 章含四律详细展开；任一缺失记 ❌，修复动作为按 `docs-scaffold` 模板补插对应缺失段（存量文件只补缺失段，不改其余内容）。
 5. **frontmatter 齐全**：非保护当前事实文档是否带 `status / owner / last-reviewed`；80 增量是否至少带 `status / owner`。默认不打开归档文档验证元数据。
 6. **ADR 规范**：命名是否 `NNNN-中文短标题.md`、序号是否连续无重复、frontmatter 是否含 `adr / status / date`。
 7. **分类与写法正确性**：抽查正文并对照目录 README。架构文档必须说明当前边界、职责、依赖、数据/控制流、约束和取舍，不得写成实施时间线；其他目录同样按专属要求检查。
@@ -43,7 +45,7 @@ description: >
 11. **原型目录关联（条件维度）**：仅当项目根存在 `.trae/design/` 时审查；不存在时在报告明确记「未触发，无影响」。检查：AGENTS.md 含 `.trae/design` 原型边界声明；`docs/90-ui-ux/原型索引.md` 存在、非空、含 frontmatter 与「## 原型登记」表，状态列仅为 验证中/已定稿/已废弃；抽样验证登记的 `../../.trae/design/…` 相对链接目标存在（死链 ❌）；交叉核对 `.trae/design/` 顶层原型均已登记（漏登 ⚠️ 关联待更新）；已定稿原型的已验证交互/页面事实已收敛进 `页面清单.md`/`交互模式.md`；原型未泄漏进正式目录、`.trae` 未被 `.gitignore` 排除。修复指引：缺索引按 `docs-scaffold` 模板补建并登记现有原型；缺声明在 AGENTS.md 补一行；死链与用户确认后移除登记行或标「已废弃」；项目内嵌的 check.sh/ai-check.sh 为旧版时建议按新模板追加条件块。
 12. **智能体系统边界（条件维度）**：用户明确说明或代码、配置、依赖、现有文档证明项目包含 Agent/LLM 语义决策路径时审查；证据不足标记待核实，不凭关键词直接定性。检查 `docs/00-context/智能体边界规范.md` 是否是唯一带 `policy-id: agent-deterministic-boundary` 的规范源；是否覆盖 `agentic / workflow / hybrid`、决策命题唯一 owner、六问门禁、授权例外、恢复、测试和多 Agent 边界；`docs/20-architecture/智能体决策清单.md` 是否按实际路径记录 owner、政策源、执行点、投影、失败和正式副作用；`docs/30-engineering/AI变更评审清单.md` 是否把六问门禁落实到分析、设计、编码和 PR；AGENTS、docs/README、硬约束、AI编码指南、PR/CI 是否只引用或验证规范而未维护平行文本；模式、owner 或副作用入口改变是否有 ADR。缺唯一规范源、存在两个可编辑 `policy-id`、同一决策有多个 owner 或存在平行写入路径均记 ❌。
 
-> 另含根入口审查：`AGENTS.md` 顶部是否有「遵循 docs 规范、先读 docs/README.md」声明；`CLAUDE.md / GEMINI.md` 是否引用 `AGENTS.md`。
+> 另含根入口审查：`AGENTS.md` 顶部是否有「遵循 docs 规范、先读 docs/README.md」声明；`CLAUDE.md / GEMINI.md` 是否引用 `AGENTS.md`；`AGENTS.md` 的 `Behavior` 段与 `AI编码指南.md` 的行为准则章是否成对出现（详见维度 4）。
 
 ## 执行流程
 
