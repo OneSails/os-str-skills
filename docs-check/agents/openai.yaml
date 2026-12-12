@@ -1,4 +1,4 @@
 interface:
   display_name: "Docs Check"
-  short_description: "审查文档结构并提醒超过7天的50/80增量"
-  default_prompt: "Use $docs-check to audit docs formats, lightly remind about local 50/80 files older than seven days, and skip protected directories without authorization."
+  short_description: "快速检查格式、审查本次提交遗漏或深入核对文档与实现差异"
+  default_prompt: "用 $docs-check diff 只读检查本次变更的文档遗漏，列出代码和文档证据。"

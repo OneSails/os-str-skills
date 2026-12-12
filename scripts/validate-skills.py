@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -141,6 +142,19 @@ def find_skill_dirs() -> list[Path]:
     return sorted(path for path in ROOT.iterdir() if path.is_dir() and (path / "SKILL.md").exists())
 
 
+def markdown_sources():
+    """Find duplicate policy templates without descending into protected project docs."""
+    for directory, dirs, files in os.walk(ROOT):
+        base = Path(directory)
+        dirs[:] = [name for name in dirs if name != ".git"]
+        if base.name == "docs":
+            dirs[:] = [name for name in dirs if name not in {"60-marketing", "70-research", "99-archive"}]
+        for name in files:
+            path = base / name
+            if name.endswith(".md") and not path.is_symlink():
+                yield path
+
+
 def validate_agent_boundary_integration() -> list[str]:
     """Ensure the agent boundary has one template source and all lifecycle skills use it."""
     errors: list[str] = []
@@ -178,9 +192,7 @@ def validate_agent_boundary_integration() -> list[str]:
 
     policy_sources: list[Path] = []
     marker = f"policy-id: {AGENT_POLICY_ID}"
-    for path in ROOT.rglob("*.md"):
-        if ".git" in path.parts:
-            continue
+    for path in markdown_sources():
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
         except UnicodeDecodeError:
@@ -205,12 +217,6 @@ def validate_agent_boundary_integration() -> list[str]:
             "docs/20-architecture/智能体决策清单.md",
             "AI变更评审清单.md",
             "新增确定性逻辑六问门禁",
-        ],
-        ROOT / "docs-scaffold" / "references" / "命令适配.md": [
-            "AGENT_POLICY=\"docs/00-context/智能体边界规范.md\"",
-            "AGENT_DECISIONS=\"docs/20-architecture/智能体决策清单.md\"",
-            "AGENT_REVIEW=\"docs/30-engineering/AI变更评审清单.md\"",
-            "POLICY_ID_COUNT",
         ],
         ROOT / "docs-check" / "SKILL.md": ["智能体系统边界", AGENT_POLICY_ID],
         ROOT / "docs-check" / "references" / "检查清单.md": [
@@ -241,41 +247,24 @@ def validate_agent_boundary_integration() -> list[str]:
 
 
 def validate_convergence_workflow_integration() -> list[str]:
-    """Keep the lightweight 50/80 convergence workflow consistent across skills."""
+    """Check independently installable copies and lifecycle entry points."""
     errors: list[str] = []
+    source = ROOT / "docs-scaffold/references/文档编写规范.md"
+    if not source.is_file():
+        return ["missing shared writing guide"]
+    for skill in ("docs-sync", "docs-maintain", "docs-check"):
+        copy = ROOT / skill / "references" / source.name
+        if not copy.is_file() or copy.read_bytes() != source.read_bytes():
+            errors.append(f"{skill}: shared guide out of date, run python3 scripts/sync-doc-rules.py")
+    git_source = ROOT / "docs-sync/scripts/changes.py"
+    git_copy = ROOT / "docs-check/scripts/changes.py"
+    if not git_copy.is_file() or not git_source.is_file() or git_copy.read_bytes() != git_source.read_bytes():
+        errors.append("docs-check: changes.py out of date, run python3 scripts/sync-doc-rules.py")
     required_markers = {
-        ROOT / "docs-scaffold" / "SKILL.md": [
-            "本地最后修改时间超过 7 天",
-            "完成证据、待收敛的已验证事实",
-            "用户确认清单后",
-        ],
-        ROOT / "docs-scaffold" / "references" / "模板.md": [
-            "本地最后修改时间超过 7 天",
-            "用户确认后才按目标目录 README 更新事实",
-            "确认只覆盖清单范围",
-        ],
-        ROOT / "docs-scaffold" / "references" / "命令适配.md": [
-            "-mtime +7",
-            "STALE_AFTER_DAYS = 7",
-            "docs:reminder:",
-        ],
-        ROOT / "docs-check" / "SKILL.md": [
-            "本地最后修改时间超过 7 天",
-            "⏰ 收敛提醒（不计入分级）",
-        ],
-        ROOT / "docs-check" / "references" / "检查清单.md": [
-            "确认只覆盖清单范围",
-            "提醒不计为 ❌ 或 ⚠️",
-        ],
-        ROOT / "docs-maintain" / "SKILL.md": [
-            "收敛确认清单",
-            "严格按确认清单执行",
-            "执行中发现的新文件、额外冲突或范围扩大项全部跳过",
-        ],
-        ROOT / "docs-maintain" / "references" / "收敛映射.md": [
-            "## 收敛确认清单",
-            "没有新事实时明确标注“仅归档”",
-        ],
+        ROOT / "docs-scaffold" / "SKILL.md": ["build_record.py", "completed-at"],
+        ROOT / "docs-check" / "SKILL.md": ["--candidates", "completed-at"],
+        ROOT / "docs-maintain" / "SKILL.md": ["收敛确认清单", "archive_record.py", "--confirmed"],
+        ROOT / "docs-sync" / "SKILL.md": ["completed-at", "references/文档编写规范.md"],
         ROOT / "audit-code-quality" / "SKILL.md": [
             "显式排除 `docs/60-marketing/`、`docs/70-research/`、`docs/99-archive/`",
         ],
@@ -308,11 +297,6 @@ def validate_behavior_guidelines_integration() -> list[str]:
         ROOT / "docs-scaffold" / "references" / "模板.md": [
             "## Behavior（AI 编码行为准则）",
             "## 行为准则（写码四律）",
-            *BEHAVIOR_LAWS,
-        ],
-        ROOT / "docs-scaffold" / "references" / "命令适配.md": [
-            'grep -q "## Behavior" AGENTS.md',
-            'grep -q "## 行为准则" docs/30-engineering/AI编码指南.md',
             *BEHAVIOR_LAWS,
         ],
         ROOT / "docs-scaffold" / "references" / "目录结构.md": [
@@ -384,6 +368,15 @@ def main() -> int:
     errors.extend(validate_convergence_workflow_integration())
     errors.extend(validate_behavior_guidelines_integration())
 
+    for asset in (
+        "docs-sync/scripts/changes.py", "docs-scaffold/scripts/scaffold.py",
+        "docs-scaffold/assets/scripts/check_docs.py", "docs-scaffold/assets/scripts/new_adr.py",
+        "docs-scaffold/assets/scripts/build_record.py", "docs-scaffold/assets/scripts/archive_record.py",
+        "docs-scaffold/assets/scripts/check.sh", "docs-scaffold/assets/scripts/ai-check.sh",
+        "docs-scaffold/assets/scripts/new-adr.sh",
+    ):
+        if not (ROOT / asset).is_file():
+            errors.append(f"Missing skill resource {asset}")
     if errors:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)

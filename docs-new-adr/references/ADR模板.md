@@ -33,8 +33,8 @@
 
 ```markdown
 ---
-adr: 0001
-status: accepted        # proposed | accepted | deprecated | superseded
+adr: "0001"
+status: proposed        # proposed | accepted | deprecated | superseded
 date: 2026-06-13
 superseded-by: ""
 decision-ids: []        # 条件：仅智能体边界变更填写
@@ -114,7 +114,7 @@ proposed ──→ accepted ──→ deprecated
 
 ### 取代一条旧 ADR
 
-新建 ADR-0007 取代 ADR-0003 时：
+草案仅写拟取代关系，旧 ADR 仍生效。ADR-0007 已正式接受并取代 ADR-0003 时：
 
 1. 新文件 `0007-...-....md`：
    - frontmatter `status: accepted`、`date: <今天>`

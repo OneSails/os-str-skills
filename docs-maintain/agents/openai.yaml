@@ -1,4 +1,4 @@
 interface:
   display_name: "Docs Maintain"
-  short_description: "确认后收敛并归档50/80增量"
-  default_prompt: "Use $docs-maintain to present one scoped convergence list, wait for confirmation, then update canonical facts and move the listed 50/80 sources to 99."
+  short_description: "复核结束满七天的开发记录，提炼设计和经验，确认后归档"
+  default_prompt: "用 $docs-maintain 复核到期的 80 与旧 50 记录，列出已同步内容、知识改进和待确认归档清单。"

@@ -1,4 +1,4 @@
 interface:
   display_name: "Docs Scaffold"
-  short_description: "创建 AI 友好文档、50/80 收敛确认流程及原生校验入口"
-  default_prompt: "Use $docs-scaffold to initialize directory formats, protected-directory boundaries, a confirmed 50/80 convergence workflow, and stack-native docs checks."
+  short_description: "生成架构与开发专题文档、阅读导航、七天复核及构建记录钩子"
+  default_prompt: "用 $docs-scaffold 初始化适用的项目文档和校验入口，保留已有内容并验证。"

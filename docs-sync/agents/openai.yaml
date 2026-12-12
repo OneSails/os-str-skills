@@ -1,0 +1,4 @@
+interface:
+  display_name: "Docs Sync"
+  short_description: "按 Git 变更核对文档影响并按授权同步已验证的项目事实"
+  default_prompt: "用 $docs-sync 分析当前 Git 变更需要同步的文档，列出证据和建议，先不修改。"

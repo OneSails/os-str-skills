@@ -21,7 +21,7 @@
     {
       "name": "docs-scaffold",
       "path": "docs-scaffold",
-      "description": "Scaffold Chinese-named business documents, directory-specific writing standards, a confirmed 50/80 convergence workflow, ADR templates, stack-native checks, and AI coding behavior laws (think before coding, simplicity first, surgical changes, goal-driven verification) embedded into AGENTS.md and the AI coding guide with missing-section-only supplements for existing files. Conditionally creates a prototype index and, for agent systems, one canonical agent boundary policy and project decision map.",
+      "description": "初始化或补齐 AI 友好的中文项目文档、按任务阅读导航、模块文档和项目原生校验入口。支持 lite、standard 和 agent 规格，按需生成分层、模块、流程及工程实践文档，接入 Docker 等打包成功记录钩子，条件关联 .trae/design 原型与智能体边界。用于建 docs 目录、补文档骨架或缺失的 AI 编码行为段落。",
       "apps": {
         "claude": true,
         "codex": true,
@@ -33,7 +33,19 @@
     {
       "name": "docs-check",
       "path": "docs-check",
-      "description": "Audit an existing docs tree for naming, writing quality, fact accuracy, and convergence, verify the paired AI behavior-law sections in AGENTS.md and the AI coding guide, with a lightweight reminder for local 50/80 files older than seven days. Conditionally audits prototype linkage and agent-system policy uniqueness.",
+      "description": "只读审查项目文档。quick 快查格式与链接，diff 检查本次提交或 PR 的文档遗漏，deep 全面审查规范和代码事实。适用于 docs 健康检查、命令与接口过期、架构导航、构建凭据、知识收敛、原型索引或智能体系统边界核查。",
+      "apps": {
+        "claude": true,
+        "codex": true,
+        "gemini": false,
+        "opencode": false,
+        "hermes": false
+      }
+    },
+    {
+      "name": "docs-sync",
+      "path": "docs-sync",
+      "description": "根据 Git 变更分析文档影响，按授权同步代码与现行文档，核对构建凭据与正式版本影响。用于“这次修改要更新哪些文档”“按 diff 同步文档”“补齐这个 PR 的文档”。仅审查提交遗漏用 docs-check diff，整理实施记录或归档用 docs-maintain。",
       "apps": {
         "claude": true,
         "codex": true,
@@ -45,7 +57,7 @@
     {
       "name": "docs-maintain",
       "path": "docs-maintain",
-      "description": "Present a scoped 50/80 convergence list, wait for confirmation, then update canonical facts and archive the listed sources. Conditionally maintains prototype linkage and agent decision maps while preserving one canonical agent policy.",
+      "description": "从 80 和旧 50 工作记录提炼设计和经验。结束满 7 个自然日后核实并按确认清单归档。用于收敛计划、整理开发记录、日常维护、原型登记与智能体决策清单维护。单纯根据代码 diff 同步文档用 docs-sync。",
       "apps": {
         "claude": true,
         "codex": true,
@@ -57,7 +69,7 @@
     {
       "name": "docs-new-adr",
       "path": "docs-new-adr",
-      "description": "Create a numbered ADR with a Chinese short-title filename, required sections, supersession handling, and conditional traceability for agent path-mode, decision-owner, policy, side-effect, or architecture-exception changes.",
+      "description": "新建或更新中文编号架构决策记录（ADR），说明技术选型与取舍，仅在新决策接受后维护取代链。适用架构、鉴权、技术债和智能体边界决策。",
       "apps": {
         "claude": true,
         "codex": true,
